@@ -1,0 +1,16 @@
+{
+  "seed": "304118326348089874980775273729326146319",
+  "numpy_version": "2.5.4",
+  "scipy_version": "1.18.1",
+  "astropy_version": "8.0.3",
+  "duration_yr": 100000.0,
+  "dt_yr": 0.25,
+  "boundary_au": 30000.0,
+  "density_pc3": 10000,
+  "b_max_au": 20000.0,
+  "mass_min_msun": 0.01,
+  "mass_max_msun": 10.0,
+  "velocity_component_std_kms": 170.0,
+  "gamma_per_yr": 0.08194679979279544,
+  "event_count": 8410
+}
