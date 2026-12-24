@@ -37,6 +37,8 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Generate a random stellar flyby catalogue.")
     parser.add_argument("output", nargs="?", type=Path, default=Path("flybys.csv"),
                         help="Output CSV path (default: flybys.csv)")
+    parser.add_argument("--seed", type=int, default=None,
+                    help="Random seed (default: generated from system clock)")
     parser.add_argument("--duration", type=float, default=DURATION_YR,
                         help="Simulation duration in years (default: 100000)")
     parser.add_argument("--boundary", type=float, default=BOUNDARY_AU,
@@ -134,7 +136,9 @@ def main():
     events_path = args.output
     seed_path = events_path.with_name(events_path.stem + "_seed.json")
     # Always generate a fresh seed from the system clock.
-    seed = clock_seed()
+    #seed = clock_seed()
+    seed=args.seed if args.seed is not None else clock_seed()
+
     events, gamma = generate(params, seed)
 
     np.savetxt(events_path, events, delimiter=",", header=HEADER,

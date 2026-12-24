@@ -270,18 +270,20 @@ static void run(
     const char *out_name
 )
 {
-    const double raw_steps =p->duration_yr / p->dt_yr;
+   // const double raw_steps =p->duration_yr / p->dt_yr;
 
-    const size_t steps =(size_t)llround(raw_steps);
+   // const size_t steps =(size_t)llround(raw_steps);
 
-    if (fabs(raw_steps - (double)steps) > 1e-9)
-        fail("Duration must be a multiple of the output step");
+   // if (fabs(raw_steps - (double)steps) > 1e-9)
+     //   fail("Duration must be a multiple of the output step");
+const size_t steps = (size_t)ceil(p->duration_yr / p->dt_yr);
 
     struct reb_simulation *sim = reb_simulation_create();
     if (!sim)
         fail("REBOUND allocation failed");
     sim->G =G;
 reb_simulation_set_integrator(sim, "ias15");
+sim->exact_finish_time = 1;
     /* Add the Sun */
 
     struct reb_particle sun = {0};
@@ -348,7 +350,7 @@ reb_simulation_set_integrator(sim, "ias15");
 
     /* Integration loop */
 
-    for (size_t step = 1; step <= steps; step++) {
+   /* for (size_t step = 1; step <= steps; step++) {
 
         const double target =
             (double)step * p->dt_yr;
@@ -373,7 +375,7 @@ reb_simulation_set_integrator(sim, "ias15");
 
         /* Add arriving stars after integration */
 
-        if (!no_flybys) {
+       /* if (!no_flybys) {
 
             while (
                 event_index < event_count &&
@@ -394,8 +396,57 @@ reb_simulation_set_integrator(sim, "ias15");
                 event_index++;
                 added++;
             }
+        }*/
+/* Integration loop */
+
+for (size_t step = 1; step <= steps; step++) {
+
+    const double target = fmin(
+        (double)step * p->dt_yr,
+        p->duration_yr
+    );
+
+    /* Integrate to each stellar arrival within the interval */
+
+    while (!no_flybys &&
+           event_index < event_count &&
+           events[event_index].time <= target) {
+
+        const double event_time = events[event_index].time;
+
+        if (event_time < sim->t)
+            fail("Event time is before current simulation time");
+
+        if (event_time > sim->t) {
+
+            if (reb_simulation_integrate(sim, event_time)
+                != REB_STATUS_SUCCESS)
+                fail("IAS15 integration failed before stellar arrival");
         }
 
+        remove_departed_stars(sim, p->boundary_au);
+
+        add_flyby(sim, &events[event_index], p->boundary_au);
+
+        event_index++;
+        added++;
+
+        const size_t active = sim->N - 2;
+
+        if (active > max_active)
+            max_active = active;
+    }
+
+    /* Integrate to the regular output time */
+
+    if (sim->t < target) {
+
+        if (reb_simulation_integrate(sim, target)
+            != REB_STATUS_SUCCESS)
+            fail("IAS15 integration failed");
+    }
+
+    remove_departed_stars(sim, p->boundary_au);
 
         /* Calculate Neptune's perturbation */
 
