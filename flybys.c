@@ -314,6 +314,11 @@ sim->exact_finish_time = 1;
         );
 
     reb_simulation_add(sim, neptune);
+    /*Optimize gravitational calc*/
+    #ifdef NO_STAR_STAR
+    sim->N_active = 2;
+    sim->testparticle_type = 1;
+    #endif
 
     reb_simulation_move_to_com(sim);
 
