@@ -5,7 +5,7 @@ CXXFLAGS=-O3 -std=c99 -Wall -Wextra -pedantic
 .PHONY: all clean
 all: flyby_c
 
-flyby_c: flyby_100k.c
+flyby_c: flybys.c
 	$(CXX) $(CXXFLAGS) -I$(REBOUND_SRC) $< -L$(REBOUND_SRC) -Wl,-rpath,$(REBOUND_SRC) -lrebound -lm -o $@
 
 clean:

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-#SBATCH --job-name=flyby_100k
+#SBATCH --job-name=flybys
 #SBATCH --partition=asterix-short
 #SBATCH --array=1-100
 #SBATCH --ntasks=1
