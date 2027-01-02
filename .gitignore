@@ -1,0 +1,9 @@
+
+# Python virtual environments
+.venv/
+.venv_error/
+
+# Cluster simulation results and logs
+/results/
+/logs/
+slurm-*.out
